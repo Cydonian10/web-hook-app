@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { WebHookController } from './controllers/web-hook.controller.js';
 
-@Module({})
+@Module({
+  controllers: [WebHookController],
+})
 export class WebhookModule {}
