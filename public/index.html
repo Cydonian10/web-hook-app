@@ -123,7 +123,7 @@
         button.disabled = true;
         status.textContent = 'Esperando respuesta…';
         try {
-          const response = await fetch('/chat', {
+          const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ message }),
@@ -132,7 +132,8 @@
             throw new Error(
               'No se pudo obtener una respuesta. Revisa el servidor y vuelve a intentarlo.',
             );
-          if (!response.body) throw new Error('El navegador no admite respuestas en streaming.');
+          if (!response.body)
+            throw new Error('El navegador no admite respuestas en streaming.');
           const reader = response.body.getReader();
           const decoder = new TextDecoder();
           const answer = addMessage('', 'assistant');
@@ -156,7 +157,8 @@
             if (done) break;
           }
           if (!completed) throw new Error('La respuesta se interrumpió.');
-          if (!answer.textContent) answer.textContent = 'El modelo no devolvió texto.';
+          if (!answer.textContent)
+            answer.textContent = 'El modelo no devolvió texto.';
           status.textContent = '';
         } catch (error) {
           status.textContent = error.message;
