@@ -20,6 +20,9 @@ importers:
       '@nestjs/platform-express':
         specifier: ^12.0.1
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(rxjs@7.8.2)
+      '@openrouter/sdk':
+        specifier: ^1.5.185
+        version: 1.5.185
       groq-sdk:
         specifier: ^1.6.0
         version: 1.6.0
@@ -409,6 +412,9 @@ packages:
   '@noble/hashes@1.8.2':
     resolution: {integrity: sha512-VikVyIydzTgljeRv24Tm3dC6OlUzV9maz6WNtXgNsXXqSWsLggZ5SiVRjnIOuPIscCxpV/8PszvRW2mpsVgKBA==}
     engines: {node: ^14.21.3 || >=16}
+
+  '@openrouter/sdk@1.5.185':
+    resolution: {integrity: sha512-KPjhs7GQ9JiLXLMxBi+AR1mb4jOWtXNxI/kdVTK++M27gNPGyhON3/x9ONwOQxTFf5ARp6vxpa6qZvIgwGfEEw==}
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
@@ -2235,6 +2241,10 @@ snapshots:
       '@nestjs/platform-express': 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(rxjs@7.8.2)
 
   '@noble/hashes@1.8.2': {}
+
+  '@openrouter/sdk@1.5.185':
+    dependencies:
+      zod: 4.6.7
 
   '@oxc-project/types@0.160.0': {}
 

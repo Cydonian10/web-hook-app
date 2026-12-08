@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chat con Groq</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px system-ui,
+          sans-serif;
+        background: #f3f5fa;
+        color: #182139;
+      }
+      main {
+        max-width: 760px;
+        margin: 5vh auto;
+        padding: 24px;
+      }
+      h1 {
+        margin-bottom: 4px;
+      }
+      p {
+        color: #59647a;
+      }
+      #messages {
+        height: 55vh;
+        min-height: 260px;
+        overflow-y: auto;
+        background: white;
+        border: 1px solid #dce2ee;
+        border-radius: 16px;
+        padding: 20px;
+      }
+      .message {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        padding: 12px 15px;
+        margin: 10px 0;
+        border-radius: 12px;
+        background: #f0f3f9;
+      }
+      .user {
+        background: #e5eaff;
+        margin-left: 15%;
+      }
+      .assistant {
+        margin-right: 15%;
+      }
+      form {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      textarea {
+        flex: 1;
+        resize: vertical;
+        min-height: 52px;
+        padding: 14px;
+        border: 1px solid #cbd3e2;
+        border-radius: 10px;
+        font: inherit;
+      }
+      button {
+        background: #4c50d9;
+        color: white;
+        border: 0;
+        border-radius: 10px;
+        padding: 0 22px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      #status {
+        min-height: 1.5em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Chat con Groq</h1>
+      <p>Escribe una pregunta para el modelo.</p>
+      <div id="messages" role="log" aria-live="polite"></div>
+      <form id="chat-form">
+        <textarea
+          id="message"
+          aria-label="Mensaje"
+          placeholder="Escribe tu mensaje..."
+          maxlength="4000"
+          required
+        ></textarea>
+        <button type="submit">Enviar</button>
+      </form>
+      <p id="status" role="status"></p>
+    </main>
+    <script>
+      const form = document.querySelector('#chat-form');
+      const input = document.querySelector('#message');
+      const messages = document.querySelector('#messages');
+      const status = document.querySelector('#status');
+      const button = form.querySelector('button');
+      function addMessage(text, role) {
+        const element = document.createElement('div');
+        element.className = `message ${role}`;
+        element.textContent = text;
+        messages.append(element);
+        messages.scrollTop = messages.scrollHeight;
+        return element;
+      }
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const message = input.value.trim();
+        if (!message) return;
+        addMessage(message, 'user');
+        input.value = '';
+        button.disabled = true;
+        status.textContent = 'Esperando respuesta…';
+        try {
+          const response = await fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message }),
+          });
+          if (!response.ok)
+            throw new Error(
+              'No se pudo obtener una respuesta. Revisa el servidor y vuelve a intentarlo.',
+            );
+          if (!response.body) throw new Error('El navegador no admite respuestas en streaming.');
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          const answer = addMessage('', 'assistant');
+          let buffer = '';
+          let completed = false;
+          while (true) {
+            const { value, done } = await reader.read();
+            buffer += decoder.decode(value, { stream: !done });
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+            for (const line of lines) {
+              if (!line) continue;
+              const event = JSON.parse(line);
+              if (event.error) throw new Error(event.error);
+              if (event.done) completed = true;
+              if (event.text) {
+                answer.textContent += event.text;
+                messages.scrollTop = messages.scrollHeight;
+              }
+            }
+            if (done) break;
+          }
+          if (!completed) throw new Error('La respuesta se interrumpió.');
+          if (!answer.textContent) answer.textContent = 'El modelo no devolvió texto.';
+          status.textContent = '';
+        } catch (error) {
+          status.textContent = error.message;
+        } finally {
+          button.disabled = false;
+          input.focus();
+        }
+      });
+    </script>
+  </body>
+</html>
